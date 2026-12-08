@@ -17,5 +17,6 @@
 
 ## Git workflow
 
+- Run every `gh` command only from this repository's root. Before each use, confirm that `pwd` matches `git rev-parse --show-toplevel`; do not run `gh` from another checkout or directory.
 - Stage, commit, and push only when explicitly requested. Treat each as a separate operation; authorization for one does not authorize the others.
 - Stage only files covered by the request and leave unrelated work untouched.
