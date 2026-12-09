@@ -3,7 +3,7 @@
 ## Project and verified state
 
 - This repository is the PostgreSQL adapter project for Migration Script Runner (MSR).
-- The current checkout contains `README.md`, `LICENSE`, this file, and `.agents/skills/`. It does not currently contain a package manifest, implementation, tests, CI workflows, or a documentation site. Recheck the repository before relying on this inventory as work progresses.
+- The current checkout has npm package metadata, a strict TypeScript compiler configuration, a metadata-only public API, and package tests. It has no PostgreSQL connection or migration implementation, adapter behavior tests, CI workflows, or documentation site. Recheck the repository before relying on this inventory as work progresses.
 - Treat the adapter description as the project goal, not as evidence that an installable package, migration command, public API, or database feature is available.
 - Use checked-in files as the source of truth. Verify package details, runtime requirements, commands, APIs, workflows, test thresholds, documentation structure, and release status before describing or changing them. If the supporting files are absent, say that the detail is not established rather than inferring it from another repository.
 

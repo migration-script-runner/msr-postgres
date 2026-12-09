@@ -39,4 +39,14 @@ These are recommendations, not additional owner decisions:
 
 ## Evidence and scope
 
-Core source links refer to commit [`a42d5e067e2858b8a17e2131d56b359dc9ea680d`](https://github.com/migration-script-runner/msr-core/commit/a42d5e067e2858b8a17e2131d56b359dc9ea680d), whose local checkout was inspected. PostgreSQL, Node.js, and node-postgres sources were checked on 2026-12-09. This note addresses issue #2 only; implementation, package setup, isolated-test tooling, CI, backup-strategy research, and user docs remain separate work.
+Core source links refer to commit [`a42d5e067e2858b8a17e2131d56b359dc9ea680d`](https://github.com/migration-script-runner/msr-core/commit/a42d5e067e2858b8a17e2131d56b359dc9ea680d), whose local checkout was inspected. PostgreSQL, Node.js, and node-postgres sources were checked on 2026-12-09. This note records issue #2 decisions; issue #3 package/toolchain choices are recorded below. Isolated-test tooling, CI, backup-strategy research, and user docs remain separate work.
+
+## Issue #3 package and runtime choices
+
+Checked on 2026-12-10. The npm identity is `@migration-script-runner/postgres`, following the existing Core and Firebase scoped package names. The manifest points to this repository and its checked-in license. Per owner decision, the package manifest version is `1.0.0` and it is not marked private; publishing remains deferred until the v1.0.0 pipeline is complete.
+
+The engine range is Node.js LTS 22, 24, and 26. Runtime dependencies are `@migration-script-runner/core` `^1.0.0` (the owner-selected Core target) and `pg` `^8.23.1` (the latest `pg` version checked). Development dependencies are TypeScript `^5.9.3` and `@types/node` `^22.20.5`. TypeScript is configured for strict checking, Node16 module semantics/CommonJS-compatible output, declarations, and `src` to `dist` output.
+
+Verified sources: [Core package manifest at the checked v1.0.0 commit](https://github.com/migration-script-runner/msr-core/blob/a42d5e067e2858b8a17e2131d56b359dc9ea680d/package.json), [node-postgres npm package](https://www.npmjs.com/package/pg), and [Node.js release schedule](https://nodejs.org/en/about/previous-releases). A clean lockfile was generated and resolved Core 1.0.0 and `pg` 8.23.1.
+
+The only public API at this stage is read-only `adapterMetadata` (`packageName`, `database`, and `driver`); it performs no database operations. The package root exports CommonJS JavaScript and TypeScript declarations from `dist`, built by `npm run build`. `npm test` builds the package and verifies metadata and package-root import resolution. No database connection or migration API, CLI, lint, integration-test, or documentation scripts are declared yet. Issue #7 owns the first database behavior; #5/#6 should add their scripts only when the corresponding test environment and workflows exist. The package can be published, but publication must wait until the v1.0.0 pipeline is complete.
