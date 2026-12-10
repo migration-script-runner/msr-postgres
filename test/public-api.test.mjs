@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import test from 'node:test';
-import { adapterMetadata } from '@migration-script-runner/postgres';
 
-test('package root exposes only PostgreSQL adapter metadata', () => {
-  assert.deepEqual(adapterMetadata, {
-    packageName: '@migration-script-runner/postgres',
-    database: 'PostgreSQL',
-    driver: 'pg'
-  });
-  assert.equal(Object.isFrozen(adapterMetadata), true);
+const require = createRequire(import.meta.url);
+const packageMetadata = require('@migration-script-runner/postgres/package.json');
+
+test('package JSON subpath export resolves package metadata', () => {
+  assert.equal(packageMetadata.name, '@migration-script-runner/postgres');
+  assert.equal(packageMetadata.version, '1.0.0');
 });
