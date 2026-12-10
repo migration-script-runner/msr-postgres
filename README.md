@@ -18,3 +18,9 @@ Use Node.js 22 locally (`.nvmrc`); the package targets Node.js LTS 22, 24, and 2
 
 - [GitHub repository](https://github.com/migration-script-runner/msr-postgres)
 - [License](LICENSE): MIT License with Commons Clause and Attribution Requirements
+
+## Community
+
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
