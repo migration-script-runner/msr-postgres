@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
-import { DEFAULT_POSTGRES_MAJOR, POSTGRES_IMAGES, parsePostgresMajor } from './images.mjs';
+import { DEFAULT_POSTGRES_VERSION, POSTGRES_IMAGES, parsePostgresVersion } from './images.mjs';
 
 const composeArgs = [
   'compose',
@@ -17,7 +17,7 @@ const integrationTests = readdirSync('test/integration')
 
 function parseOptions(args) {
   let mode = 'test';
-  let postgresMajor = DEFAULT_POSTGRES_MAJOR;
+  let postgresVersion = DEFAULT_POSTGRES_VERSION;
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
@@ -26,17 +26,17 @@ function parseOptions(args) {
         throw new TypeError('Choose only one lifecycle mode: --up or --down.');
       }
       mode = arg.slice(2);
-    } else if (arg === '--postgres-major') {
-      postgresMajor = parsePostgresMajor(args[index + 1]);
+    } else if (arg === '--postgres-major' || arg === '--postgres-version') {
+      postgresVersion = parsePostgresVersion(args[index + 1]);
       index += 1;
-    } else if (arg.startsWith('--postgres-major=')) {
-      postgresMajor = parsePostgresMajor(arg.slice('--postgres-major='.length));
+    } else if (arg.startsWith('--postgres-major=') || arg.startsWith('--postgres-version=')) {
+      postgresVersion = parsePostgresVersion(arg.slice(arg.indexOf('=') + 1));
     } else {
       throw new TypeError(`Unknown integration test option: ${arg}`);
     }
   }
 
-  return { mode, postgresMajor };
+  return { mode, postgresVersion };
 }
 
 function run(command, args, env) {
@@ -58,7 +58,7 @@ function main(args) {
 
   const composeEnv = {
     ...process.env,
-    MSR_POSTGRES_TEST_IMAGE: POSTGRES_IMAGES[options.postgresMajor]
+    MSR_POSTGRES_TEST_IMAGE: POSTGRES_IMAGES[options.postgresVersion]
   };
 
   if (options.mode === 'down') {
@@ -88,7 +88,7 @@ function main(args) {
     ], composeEnv);
 
     if (startCode === 0) {
-      const testEnv = { ...process.env, MSR_EXPECTED_POSTGRES_MAJOR: String(options.postgresMajor) };
+      const testEnv = { ...process.env, MSR_EXPECTED_POSTGRES_VERSION: options.postgresVersion };
       exitCode = run(process.execPath, ['--test', ...integrationTests], testEnv);
     } else {
       exitCode = startCode;

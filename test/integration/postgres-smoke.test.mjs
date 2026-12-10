@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import pg from 'pg';
 import { assertSafeIntegrationTarget, integrationConnection } from './connection.mjs';
-import { parsePostgresMajor } from './images.mjs';
+import { parsePostgresVersion } from './images.mjs';
 
 const { Client } = pg;
-const expectedPostgresMajor = parsePostgresMajor(process.env.MSR_EXPECTED_POSTGRES_MAJOR ?? '19');
+const expectedPostgresVersion = parsePostgresVersion(process.env.MSR_EXPECTED_POSTGRES_VERSION ?? '19');
 
 test('connects to the disposable PostgreSQL service and isolates a fixture schema', async () => {
   assertSafeIntegrationTarget(integrationConnection);
@@ -21,12 +21,13 @@ test('connects to the disposable PostgreSQL service and isolates a fixture schem
     connected = true;
 
     const identity = await client.query(
-      'SELECT current_database() AS database, current_user AS username, current_setting(\'server_version\') AS version, current_setting(\'server_version_num\') AS version_num'
+      'SELECT current_database() AS database, current_user AS username, current_setting(\'server_version\') AS version'
     );
     assert.equal(identity.rows[0].database, 'msr_integration_test');
     assert.equal(identity.rows[0].username, 'msr_integration_test');
-    const actualPostgresMajor = Math.trunc(Number(identity.rows[0].version_num) / 10000);
-    assert.equal(actualPostgresMajor, expectedPostgresMajor);
+    const versionParts = identity.rows[0].version.split('.');
+    const actualPostgresVersion = Number(versionParts[0]) < 10 ? versionParts.slice(0, 2).join('.') : versionParts[0];
+    assert.equal(actualPostgresVersion, expectedPostgresVersion);
 
     await client.query(`CREATE SCHEMA "${schemaName}"`);
     schemaCreated = true;

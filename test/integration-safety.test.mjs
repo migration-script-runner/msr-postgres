@@ -1,27 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assertSafeIntegrationTarget, integrationConnection } from './integration/connection.mjs';
-import { DEFAULT_POSTGRES_MAJOR, POSTGRES_IMAGES, parsePostgresMajor } from './integration/images.mjs';
+import { DEFAULT_POSTGRES_VERSION, POSTGRES_IMAGES, parsePostgresVersion } from './integration/images.mjs';
 
 test('integration connection is pinned to the disposable loopback test database', () => {
   assert.doesNotThrow(() => assertSafeIntegrationTarget(integrationConnection));
 });
 
-test('integration image selection accepts only pinned PostgreSQL 15 through 19 images', () => {
-  assert.equal(DEFAULT_POSTGRES_MAJOR, 19);
-  assert.deepEqual(Object.keys(POSTGRES_IMAGES), ['15', '16', '17', '18', '19']);
+test('integration image selection accepts the best-effort 8.4 image and pinned PostgreSQL 15 through 19', () => {
+  assert.equal(DEFAULT_POSTGRES_VERSION, '19');
+  assert.deepEqual(Object.keys(POSTGRES_IMAGES), ['15', '16', '17', '18', '19', '8.4']);
+  assert.equal(parsePostgresVersion('8.4'), '8.4');
+  assert.match(POSTGRES_IMAGES['8.4'], /^postgres:8\.4@sha256:[a-f0-9]{64}$/);
   for (const major of [15, 16, 17, 18, 19]) {
-    assert.equal(parsePostgresMajor(String(major)), major);
+    assert.equal(parsePostgresVersion(major), String(major));
     assert.match(POSTGRES_IMAGES[major], /^postgres:\d+\.\d+-alpine\d+\.\d+@sha256:[a-f0-9]{64}$/);
   }
 });
 
 test('integration image selection rejects unpinned or unsupported PostgreSQL versions', () => {
-  for (const major of ['14', '20', 'not-a-version', '', undefined]) {
+  for (const major of ['8', '8.0', '14', '20', 'not-a-version', '', undefined]) {
     assert.throws(
-      () => parsePostgresMajor(major),
+      () => parsePostgresVersion(major),
       TypeError,
-      `Unsupported PostgreSQL test major: ${major}. Choose 15, 16, 17, 18, or 19.`
+      `Unsupported PostgreSQL test version: ${major}. Choose 8.4 (best-effort), 15, 16, 17, 18, or 19.`
     );
   }
 });

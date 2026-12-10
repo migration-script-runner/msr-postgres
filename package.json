@@ -30,6 +30,7 @@
     "test": "npm run lint && npm run build && npm run test:types && node --test test/*.test.mjs",
     "test:types": "tsc --noEmit -p tsconfig.type-tests.json",
     "test:integration": "node test/integration/run.mjs",
+    "test:integration:legacy": "node test/integration/run.mjs --postgres-version=8.4",
     "test:integration:up": "node test/integration/run.mjs --up",
     "test:integration:down": "node test/integration/run.mjs --down"
   },
