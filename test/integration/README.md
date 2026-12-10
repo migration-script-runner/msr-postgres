@@ -34,7 +34,7 @@ For manual lifecycle control, start one selected image, run the smoke test with 
 
 ```bash
 npm run test:integration:up -- --postgres-major=15
-MSR_EXPECTED_POSTGRES_MAJOR=15 node --test test/integration/postgres-smoke.test.mjs
+MSR_EXPECTED_POSTGRES_VERSION=15 node --test test/integration/postgres-smoke.test.mjs
 npm run test:integration:down
 ```
 
