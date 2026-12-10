@@ -8,7 +8,11 @@ The project aims to connect MSR's migration workflow to PostgreSQL. This describ
 
 ## Development status
 
-This repository is at an initial scaffold stage. The current checkout contains project guidance and a license, but no package manifest, implementation, tests, CI workflows, or documentation site. Package details, installation steps, commands, and a user-facing API have not been established here.
+This repository is at an early scaffold stage. Its npm package is versioned `1.0.0` for the planned release and records the PostgreSQL driver, Core dependency, Node.js LTS range, and strict TypeScript compiler settings. Its public API currently exposes the Core-compatible `PostgresRunnerOptions` type alias; PostgreSQL connection and migration APIs are not implemented. Publishing is deferred until the v1.0.0 pipeline is complete.
+
+## Development checks
+
+Use Node.js 22 locally (`.nvmrc`); the package targets Node.js LTS 22, 24, and 26. Run `npm ci` to install dependencies, `npm run lint` to lint TypeScript, `npm run build` to clean and compile the package and declarations, and `npm test` to run lint, build, the compile-time API test, and package checks. These checks do not exercise database behavior. Adapter behavior tests and documentation commands will be added when their source files and environments exist.
 
 ## Repository
 

@@ -1,0 +1,51 @@
+{
+  "name": "@migration-script-runner/postgres",
+  "version": "1.0.0",
+  "description": "MSR adapter for PostgreSQL",
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "LICENSE", "README.md"],
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/migration-script-runner/msr-postgres.git"
+  },
+  "bugs": {
+    "url": "https://github.com/migration-script-runner/msr-postgres/issues"
+  },
+  "homepage": "https://github.com/migration-script-runner/msr-postgres#readme",
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "npm run lint && npm run build && npm run test:types && node --test test/*.test.mjs",
+    "test:types": "tsc --noEmit -p tsconfig.type-tests.json"
+  },
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0"
+  },
+  "dependencies": {
+    "@migration-script-runner/core": "^1.0.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.5",
+    "eslint": "^10.15.0",
+    "typescript-eslint": "^8.73.0",
+    "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
