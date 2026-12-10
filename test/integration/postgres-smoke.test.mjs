@@ -3,8 +3,10 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import pg from 'pg';
 import { assertSafeIntegrationTarget, integrationConnection } from './connection.mjs';
+import { parsePostgresMajor } from './images.mjs';
 
 const { Client } = pg;
+const expectedPostgresMajor = parsePostgresMajor(process.env.MSR_EXPECTED_POSTGRES_MAJOR ?? '19');
 
 test('connects to the disposable PostgreSQL service and isolates a fixture schema', async () => {
   assertSafeIntegrationTarget(integrationConnection);
@@ -23,8 +25,8 @@ test('connects to the disposable PostgreSQL service and isolates a fixture schem
     );
     assert.equal(identity.rows[0].database, 'msr_integration_test');
     assert.equal(identity.rows[0].username, 'msr_integration_test');
-    assert.equal(identity.rows[0].version, '19.0');
-    assert.equal(Number(identity.rows[0].version_num), 190000);
+    const actualPostgresMajor = Math.trunc(Number(identity.rows[0].version_num) / 10000);
+    assert.equal(actualPostgresMajor, expectedPostgresMajor);
 
     await client.query(`CREATE SCHEMA "${schemaName}"`);
     schemaCreated = true;

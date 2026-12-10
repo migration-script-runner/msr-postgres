@@ -30,8 +30,8 @@
     "test": "npm run lint && npm run build && npm run test:types && node --test test/*.test.mjs",
     "test:types": "tsc --noEmit -p tsconfig.type-tests.json",
     "test:integration": "node test/integration/run.mjs",
-    "test:integration:up": "docker compose --project-name msr-postgres-integration --file test/integration/compose.yaml up --detach --wait --wait-timeout 60",
-    "test:integration:down": "docker compose --project-name msr-postgres-integration --file test/integration/compose.yaml down --volumes --remove-orphans"
+    "test:integration:up": "node test/integration/run.mjs --up",
+    "test:integration:down": "node test/integration/run.mjs --down"
   },
   "engines": {
     "node": "^22.0.0 || ^24.0.0 || ^26.0.0"

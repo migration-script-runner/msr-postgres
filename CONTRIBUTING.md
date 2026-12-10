@@ -24,7 +24,7 @@ The package selects Node.js 22 for local development in `.nvmrc` and declares No
 
 `npm test` runs lint, a clean TypeScript build, the compile-time public API check, and package tests. These tests cover package metadata, exports, and integration-target safety checks; they do not exercise adapter behavior. The separate integration harness tests only the disposable PostgreSQL service and fixture lifecycle. It uses its own fixed test-only settings and does not require developer or production database credentials. Never point tests at a production database or use production credentials.
 
-The isolated PostgreSQL test service is available separately. Follow [the integration-test guide](test/integration/README.md) for Docker Compose prerequisites, service lifecycle, safety boundaries, and cleanup. The integration harness currently checks only the disposable service and fixture isolation; later adapter implementation work adds behavior-specific cases.
+The isolated PostgreSQL test service is available separately. Follow [the integration-test guide](test/integration/README.md) for Docker Compose prerequisites, PostgreSQL 15–19 image selection, service lifecycle, safety boundaries, and cleanup. The integration harness currently checks only the disposable service and fixture isolation; later adapter implementation work adds behavior-specific cases.
 
 ## Issues and pull requests
 

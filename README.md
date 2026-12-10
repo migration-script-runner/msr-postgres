@@ -12,7 +12,7 @@ This repository is at an early scaffold stage. Its npm package is versioned `1.0
 
 ## Development checks
 
-Use Node.js 22 locally (`.nvmrc`); the package targets Node.js LTS 22, 24, and 26. Run `npm ci` to install dependencies, `npm run lint` to lint TypeScript, `npm run build` to clean and compile the package and declarations, and `npm test` to run lint, build, the compile-time API test, and package checks. `npm run test:integration` starts a disposable PostgreSQL 19.0 container and cleans it up after the harness smoke test; see [integration-test instructions](test/integration/README.md). The harness verifies the test service and fixture isolation; PostgreSQL adapter behavior is not implemented yet.
+Use Node.js 22 locally (`.nvmrc`); the package targets Node.js LTS 22, 24, and 26. Run `npm ci` to install dependencies, `npm run lint` to lint TypeScript, `npm run build` to clean and compile the package and declarations, and `npm test` to run lint, build, the compile-time API test, and package checks. `npm run test:integration` starts a disposable PostgreSQL container (default 19; selectable pinned majors 15–19) and cleans it up after the harness smoke test; see [integration-test instructions](test/integration/README.md) for selection and the tested combinations. The harness verifies the test service and fixture isolation; PostgreSQL adapter behavior is not implemented yet.
 
 ## Repository
 
