@@ -3,7 +3,7 @@
 ## Project and verified state
 
 - This repository is the PostgreSQL adapter project for Migration Script Runner (MSR).
-- The current checkout has npm package metadata, strict TypeScript and ESLint configurations, a Core-compatible `PostgresRunnerOptions` type alias, and package/type tests. It has no PostgreSQL connection or migration implementation, adapter behavior tests, CI workflows, or documentation site. Recheck the repository before relying on this inventory as work progresses.
+- The current checkout has npm package metadata, strict TypeScript and ESLint configurations, a Core-compatible `PostgresRunnerOptions` type alias, package/type/safety tests, and a Docker Compose PostgreSQL integration smoke harness. It has no PostgreSQL adapter connection or migration implementation, adapter behavior tests, CI workflows, or documentation site. Recheck the repository before relying on this inventory as work progresses.
 - Treat the adapter description as the project goal, not as evidence that an installable package, migration command, public API, or database feature is available.
 - Use checked-in files as the source of truth. Verify package details, runtime requirements, commands, APIs, workflows, test thresholds, documentation structure, and release status before describing or changing them. If the supporting files are absent, say that the detail is not established rather than inferring it from another repository.
 

@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:19.0-alpine3.25@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    environment:
+      POSTGRES_DB: msr_integration_test
+      POSTGRES_USER: msr_integration_test
+      POSTGRES_PASSWORD: msr_integration_test_only
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U msr_integration_test -d msr_integration_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
