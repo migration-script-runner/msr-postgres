@@ -32,6 +32,10 @@ test('runtime dependencies and Node LTS support match the lockfile root', () => 
   assert.equal(manifest.scripts.clean.length > 0, true);
   assert.equal(manifest.scripts.build.includes('npm run clean'), true);
   assert.equal(manifest.scripts.lint, 'eslint src');
+  assert.equal(manifest.scripts['test:integration'], 'node test/integration/run.mjs');
+  assert.equal(manifest.scripts['test:integration:legacy'], 'node test/integration/run.mjs --postgres-version=8.4');
+  assert.equal(manifest.scripts['test:integration:up'], 'node test/integration/run.mjs --up');
+  assert.equal(manifest.scripts['test:integration:down'], 'node test/integration/run.mjs --down');
   assert.deepEqual(manifest.dependencies, {
     '@migration-script-runner/core': '^1.0.0',
     pg: '^8.23.1'
