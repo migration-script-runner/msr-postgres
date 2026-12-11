@@ -1,11 +1,11 @@
-import { Config, type IDB, type IRunnerOptions } from '@migration-script-runner/core';
-import type { PostgresRunnerOptions } from '@migration-script-runner/postgres';
+import type { IDB, IRunnerOptions } from '@migration-script-runner/core';
+import { PostgresConfig, type PostgresRunnerOptions } from '@migration-script-runner/postgres';
 
 interface TestDatabase extends IDB {
   ping(): Promise<void>;
 }
 
-class TestConfig extends Config {
+class TestConfig extends PostgresConfig {
   endpoint?: string;
 }
 

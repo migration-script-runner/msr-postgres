@@ -13,7 +13,11 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "LICENSE", "README.md"],
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -23,6 +27,9 @@
     "url": "https://github.com/migration-script-runner/msr-postgres/issues"
   },
   "homepage": "https://github.com/migration-script-runner/msr-postgres#readme",
+  "bin": {
+    "msr-postgres": "./dist/cli.js"
+  },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.json",
@@ -44,9 +51,10 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.5",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.15.0",
-    "typescript-eslint": "^8.73.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.73.0"
   },
   "publishConfig": {
     "access": "public",
