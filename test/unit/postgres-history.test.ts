@@ -1,13 +1,27 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-import { PostgresMigrationRecords } from '../dist/schema/PostgresMigrationRecords.js';
-import { PostgresSchemaVersion } from '../dist/schema/PostgresSchemaVersion.js';
+import { assert } from 'chai';
+import nodeAssert from 'node:assert/strict';
+import { it as test } from 'mocha';
+import type { QueryResult, QueryResultRow } from 'pg';
+import type { PostgresDatabase } from '../../src/database/PostgresDatabase';
+import { PostgresMigrationRecords } from '../../src/schema/PostgresMigrationRecords';
+import { PostgresSchemaVersion } from '../../src/schema/PostgresSchemaVersion';
 
-function databaseStub({ queryWithValues, query = async () => ({ rows: [] }) } = {}) {
-  return {
-    query,
-    queryWithValues: queryWithValues ?? (async () => ({ rows: [] }))
+type QueryRows = Record<string, unknown>;
+type DatabaseStub = Pick<PostgresDatabase, 'query' | 'queryWithValues'>;
+
+function databaseStub(options: {
+  queryWithValues?: (sql: string, values?: readonly unknown[]) => Promise<{ rows: QueryRows[] }>;
+  query?: (sql: string) => Promise<unknown>;
+} = {}): PostgresDatabase {
+  const query = options.query ?? (async () => undefined);
+  const queryWithValues = async <Row extends QueryResultRow>(sql: string, values?: readonly unknown[]) => {
+    const result = options.queryWithValues ? await options.queryWithValues(sql, values) : { rows: [] };
+    return {
+      command: 'SELECT', rowCount: result.rows.length, oid: 0, fields: [], rows: result.rows as Row[]
+    } satisfies QueryResult<Row>;
   };
+  const database: DatabaseStub = { query, queryWithValues };
+  return database as PostgresDatabase;
 }
 
 test('migration records map history metadata and preserve nullable result fields', async () => {
@@ -37,9 +51,9 @@ test('migration records map history metadata and preserve nullable result fields
 });
 
 test('migration records use provided values and operating-system user fallback when saving', async () => {
-  const calls = [];
+  const calls: Array<[string, readonly unknown[] | undefined]> = [];
   const database = databaseStub({
-    queryWithValues: async (...args) => { calls.push(args); return { rows: [] }; }
+    queryWithValues: async (sql, values) => { calls.push([sql, values]); return { rows: [] }; }
   });
   const records = new PostgresMigrationRecords(database, '"public"."schema_version"');
 
@@ -62,16 +76,18 @@ test('migration records use provided values and operating-system user fallback w
 
   assert.equal(calls.length, 2);
   assert.equal(calls[0][0], 'INSERT INTO "public"."schema_version" (timestamp, name, username, started_at, finished_at, result, checksum) VALUES ($1, $2, $3, $4, $5, $6, $7)');
-  assert.deepEqual(calls[0][1], [202612110001, 'V202612110001_create_users.up.sql', 'provided-user', new Date(100), new Date(200), 'ok', 'sha256:abc']);
-  assert.equal(typeof calls[1][1][2], 'string');
-  assert.ok(calls[1][1][2].length > 0);
-  assert.deepEqual(calls[1][1].slice(5), [null, null]);
+  const firstValues = calls[0][1] as readonly unknown[];
+  const fallbackValues = calls[1][1] as readonly unknown[];
+  assert.deepEqual(firstValues, [202612110001, 'V202612110001_create_users.up.sql', 'provided-user', new Date(100), new Date(200), 'ok', 'sha256:abc']);
+  assert.equal(typeof fallbackValues[2], 'string');
+  assert.ok(String(fallbackValues[2]).length > 0);
+  assert.deepEqual(fallbackValues.slice(5), [null, null]);
 });
 
 test('migration records return empty history, remove by timestamp, and propagate database errors', async () => {
-  const statements = [];
+  const statements: Array<string | [string, readonly unknown[] | undefined]> = [];
   const database = databaseStub({
-    queryWithValues: async (...args) => { statements.push(args); return { rows: [] }; }
+    queryWithValues: async (sql, values) => { statements.push([sql, values]); return { rows: [] }; }
   });
   const records = new PostgresMigrationRecords(database, '"public"."schema_version"');
 
@@ -81,11 +97,11 @@ test('migration records return empty history, remove by timestamp, and propagate
 
   const failure = new Error('history query failed');
   const brokenRecords = new PostgresMigrationRecords(databaseStub({ queryWithValues: async () => { throw failure; } }), 'table');
-  await assert.rejects(brokenRecords.getAllExecuted(), (error) => error === failure);
+  await nodeAssert.rejects(brokenRecords.getAllExecuted(), (error) => error === failure);
 });
 
 test('schema history checks existence, creates once, validates columns and exposes records', async () => {
-  const statements = [];
+  const statements: string[] = [];
   let tableExists = false;
   const columns = [
     ['timestamp', 'bigint', 'NO'], ['name', 'text', 'NO'], ['username', 'text', 'NO'],
@@ -116,7 +132,7 @@ test('schema history reports an absent current schema and absent history rows sa
   const noSchema = new PostgresSchemaVersion(databaseStub({
     queryWithValues: async () => ({ rows: [{}] })
   }));
-  await assert.rejects(noSchema.isInitialized('schema_version'), { message: 'PostgreSQL current_schema() returned no schema.' });
+  await nodeAssert.rejects(noSchema.isInitialized('schema_version'), { message: 'PostgreSQL current_schema() returned no schema.' });
 
   const noRows = new PostgresSchemaVersion(databaseStub({
     queryWithValues: async () => ({ rows: [] })
@@ -140,5 +156,5 @@ test('schema history returns false for an existing table or invalid columns and 
   assert.equal(await existing.validateTable('schema_version'), false);
 
   const invalid = new PostgresSchemaVersion(databaseStub(), 'public');
-  await assert.rejects(invalid.isInitialized(''), { name: 'TypeError' });
+  await nodeAssert.rejects(invalid.isInitialized(''), { name: 'TypeError' });
 });

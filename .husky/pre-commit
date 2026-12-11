@@ -1,1 +1,1 @@
-npm run test:coverage:strict
+npm run build && npm run typecheck && npm run lint && npm run test:scripts && npm run test:coverage:strict

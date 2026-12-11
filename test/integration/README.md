@@ -18,7 +18,7 @@ npm run test:integration -- --postgres-major=15
 npm run test:integration -- --postgres-major 18
 ```
 
-The maintained-major selector accepts 15, 16, 17, 18, and 19, mapping each value to a checked-in digest-pinned image. The runner starts Compose, waits for health, passes the selected expected version to the smoke test, and checks the server-reported version before fixture setup. It then removes the container and its data even when a test fails.
+The maintained-major selector accepts 15, 16, 17, 18, and 19, mapping each value to a checked-in digest-pinned image. The runner starts Compose, waits for health, passes the selected expected version to the TypeScript/Mocha integration suite, and checks the server-reported version before fixture setup. It then removes the container and its data even when a test fails.
 
 The optional legacy smoke command is:
 
@@ -34,7 +34,7 @@ For manual lifecycle control, start one selected image, run the smoke test with 
 
 ```bash
 npm run test:integration:up -- --postgres-major=15
-MSR_EXPECTED_POSTGRES_VERSION=15 node --test test/integration/postgres-smoke.test.mjs
+MSR_EXPECTED_POSTGRES_VERSION=15 ./node_modules/.bin/mocha --config .mocharc.integration.json --grep "connects to the disposable"
 npm run test:integration:down
 ```
 
@@ -44,10 +44,10 @@ Change `15` consistently in the first two commands to another major from 15–19
 
 The harness creates its own PostgreSQL service with fixed test-only database, user, and password values. The test client pins the host, port, database, user, password, and TLS mode in `connection.mjs`; it does not read `DATABASE_URL`, `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, or `PGPASSWORD` to select a connection. A safety guard rejects endpoint or credential overrides, and the smoke test verifies the database, user, and selected PostgreSQL version before creating data.
 
-Each smoke-test run creates a uniquely named schema, inserts and reads a small fixture table, and drops the schema in `finally`. The runner then tears down the entire disposable service. The harness needs no application or production database credentials. A port conflict on 55432 causes service startup to fail rather than redirecting tests to another endpoint.
+Each smoke-test run creates a uniquely named schema, inserts and reads a small fixture table, and drops the schema in `finally`. Runner-level integration cases also execute migrations and verify data/history, reruns, and transaction rollback. The runner then tears down the entire disposable service. The harness needs no application or production database credentials. A port conflict on 55432 causes service startup to fail rather than redirecting tests to another endpoint.
 
 ## Verified combinations and limits
 
-Checked on 2026-12-11: all 15 combinations passed the integration suite using Node.js 22.24.0, 24.24.0, and 26.15.0 with PostgreSQL majors 15, 16, 17, 18, and 19. `npm ci` and `npm test` passed on each Node runtime (21/21 unit/package tests each). The PostgreSQL 8.4 legacy attempt could not run on the local Docker Engine/Containerd because it rejects the image's Docker manifest v1 format; it is not a passing combination and is excluded from the automated matrix. PostgreSQL 8.0–8.3 have no official Docker image in the available official tag set; PostgreSQL 9.x–14 are also not covered by this harness. These test limits do not narrow the broad product target; the CI matrix exercises the same 15 maintained-major combinations.
+After the TypeScript/Mocha migration, checked on 2026-12-11: `npm ci` and `npm test` passed on Node.js 22.24.0, 24.24.0, and 26.15.0 against PostgreSQL 19. The full automated PostgreSQL 15–19 × Node 22/24/26 matrix is configured in GitHub Actions and will provide the remaining combinations for this test-toolchain revision. Earlier 15-combination results were recorded before this test-toolchain change and are not treated as current validation. The PostgreSQL 8.4 legacy attempt could not run on the local Docker Engine/Containerd because it rejects the image's Docker manifest v1 format; it is not a passing combination and is excluded from the automated matrix. PostgreSQL 8.0–8.3 have no official Docker image in the available official tag set; PostgreSQL 9.x–14 are also not covered by this harness. These test limits do not narrow the broad product target.
 
 The harness also runs the adapter end-to-end tests through `PostgresRunner`. A successful-workflow test explicitly checks the adapter connection, runs two SQL migrations, verifies the resulting PostgreSQL rows and schema-history metadata, then reruns the same files and confirms zero new executions with unchanged data and history. A separate failure test verifies that a later failing migration rolls back its own schema changes while preserving earlier completed migration history. Each test creates a unique schema and temporary migration files, then removes both in `finally`; the harness removes the disposable service after the suite.

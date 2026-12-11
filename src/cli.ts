@@ -47,7 +47,10 @@ function handleCLIError(error: unknown): void {
   process.exitCode = 1;
 }
 
-export function runPostgresCLI(argv: string[] = process.argv, program: Command = createPostgresCLI()): Promise<void> {
+export function runPostgresCLI(
+  argv: string[] = process.argv,
+  program: Command = createPostgresCLI(),
+): Promise<void> {
   return program.parseAsync(argv).then(() => undefined, handleCLIError);
 }
 
@@ -60,6 +63,7 @@ function removeUnsupportedCoreSurface(command: Command): void {
   Object.defineProperty(command, 'options', { value: supportedOptions });
 }
 
+/* istanbul ignore next */
 if (require.main === module) {
   void runPostgresCLI();
 }

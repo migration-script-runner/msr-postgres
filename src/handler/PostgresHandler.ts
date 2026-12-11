@@ -51,5 +51,7 @@ export class PostgresHandler implements IDatabaseMigrationHandler<PostgresDataba
    * @throws Error if the package manifest cannot be read.
    * @example `handler.getVersion();`
    */
-  getVersion(): string { return getPackageVersion(); }
+  getVersion(): string {
+    return getPackageVersion();
+  }
 }

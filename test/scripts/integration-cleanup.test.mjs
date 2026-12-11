@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cleanupIntegrationResources } from './integration/cleanup.mjs';
+import { cleanupIntegrationResources } from '../integration/cleanup.mjs';
 
 test('integration cleanup attempts every resource cleanup after runner close fails', async () => {
   const attempted = [];

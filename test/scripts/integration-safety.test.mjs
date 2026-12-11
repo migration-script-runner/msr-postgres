@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assertSafeIntegrationTarget, integrationConnection } from './integration/connection.mjs';
-import { DEFAULT_POSTGRES_VERSION, POSTGRES_IMAGES, parsePostgresVersion } from './integration/images.mjs';
+import { assertSafeIntegrationTarget, integrationConnection } from '../integration/connection.mjs';
+import { DEFAULT_POSTGRES_VERSION, POSTGRES_IMAGES, parsePostgresVersion } from '../integration/images.mjs';
 
 test('integration connection is pinned to the disposable loopback test database', () => {
   assert.doesNotThrow(() => assertSafeIntegrationTarget(integrationConnection));
