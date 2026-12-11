@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import process from 'node:process';
 import test from 'node:test';
 import { SilentLogger } from '@migration-script-runner/core';
 import pg from 'pg';
@@ -70,6 +72,50 @@ test('PostgresRunner applies successful migrations and rolls back only a failing
       },
       closeAdmin: async () => { if (connected) await admin.end(); },
       removeFolder: async () => rm(folder, { recursive: true, force: true }),
+    });
+  }
+});
+
+test('PostgreSQL CLI applies migrations using its connection string and schema flags', async () => {
+  assertSafeIntegrationTarget(integrationConnection);
+  const admin = new Client(integrationConnection);
+  const suffix = randomUUID().replaceAll('-', '');
+  const schema = `msr_cli_${suffix}`;
+  const folder = await mkdtemp(join(tmpdir(), 'msr-postgres-cli-'));
+  let connected = false;
+  let schemaCreated = false;
+
+  try {
+    await admin.connect();
+    connected = true;
+    await admin.query(`CREATE SCHEMA ${quoteIdentifier(schema)}`);
+    schemaCreated = true;
+    await writeFile(join(folder, 'V202612110003_create_cli_fixture.up.sql'),
+      `CREATE TABLE ${quoteIdentifier(schema)}.cli_fixture (id INTEGER PRIMARY KEY); INSERT INTO ${quoteIdentifier(schema)}.cli_fixture VALUES (3);`);
+
+    const connectionString = new URL('postgres://localhost');
+    connectionString.hostname = integrationConnection.host;
+    connectionString.port = String(integrationConnection.port);
+    connectionString.pathname = `/${integrationConnection.database}`;
+    connectionString.username = integrationConnection.user;
+    connectionString.password = integrationConnection.password;
+    const result = spawnSync(process.execPath, [
+      'dist/cli.js', 'migrate', '--folder', folder,
+      '--connection-string', connectionString.toString(), '--schema', schema
+    ], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Successfully executed 1 migration/);
+    const fixture = await admin.query(`SELECT id FROM ${quoteIdentifier(schema)}.cli_fixture`);
+    assert.deepEqual(fixture.rows, [{ id: 3 }]);
+  } finally {
+    await cleanupIntegrationResources({
+      closeRunner: async () => {},
+      dropSchema: async () => {
+        if (connected && schemaCreated) await admin.query(`DROP SCHEMA IF EXISTS ${quoteIdentifier(schema)} CASCADE`);
+      },
+      closeAdmin: async () => { if (connected) await admin.end(); },
+      removeFolder: async () => rm(folder, { recursive: true, force: true })
     });
   }
 });

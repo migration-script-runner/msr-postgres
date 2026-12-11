@@ -31,11 +31,14 @@
     "msr-postgres": "./dist/cli.js"
   },
   "scripts": {
+    "prepare": "husky",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.json",
     "lint": "eslint src",
     "test": "npm run lint && npm run build && npm run test:types && node --test test/*.test.mjs",
     "test:types": "tsc --noEmit -p tsconfig.type-tests.json",
+    "test:coverage": "npm run lint && npm run build && npm run test:types && c8 node test/coverage.mjs",
+    "test:coverage:strict": "npm run lint && npm run build && npm run test:types && c8 --check-coverage --lines 100 --functions 100 --branches 100 --statements 100 node test/coverage.mjs",
     "test:integration": "node test/integration/run.mjs",
     "test:integration:legacy": "node test/integration/run.mjs --postgres-version=8.4",
     "test:integration:up": "node test/integration/run.mjs --up",
@@ -52,12 +55,18 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.5",
     "@types/pg": "^8.23.1",
+    "c8": "^12.0.0",
     "eslint": "^10.15.0",
+    "husky": "^9.1.7",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.73.0"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.12"
   }
 }

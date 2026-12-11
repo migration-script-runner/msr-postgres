@@ -60,6 +60,8 @@ The first release path does not implement adapter backup/restore or migration lo
 
 Use Node.js 22 locally (`.nvmrc`). Run `npm ci`, `npm test` for lint/build/type and unit/package checks, and `npm run test:integration` for the disposable PostgreSQL end-to-end suite. The integration harness binds only to `127.0.0.1:55432`, uses test-only credentials, and removes its container and fixtures after the run. Select a maintained server major with `npm run test:integration -- --postgres-major=15` (15–19 are available). See [test/integration/README.md](test/integration/README.md) for manual lifecycle commands and verified combinations.
 
+`npm run test:coverage` runs unit and PostgreSQL 19 integration tests and writes text, LCOV, and HTML reports under `reports/coverage/`. The installed Git pre-commit hook runs the same checks with 100% statements, branches, functions, and lines required. This local gate starts a disposable PostgreSQL container, so Docker must be available. GitHub Actions measures the combined coverage report in its Node 22 / PostgreSQL 19 matrix job and runs the full PostgreSQL 15–19 × Node 22/24/26 matrix; no CI job applies a coverage percentage threshold. See [coverage policy](COVERAGE.md) for the baseline and current results.
+
 ## Repository
 
 - [GitHub repository](https://github.com/migration-script-runner/msr-postgres)
