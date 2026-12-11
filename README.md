@@ -1,5 +1,8 @@
 # MSR PostgreSQL
 
+[![Test](https://github.com/migration-script-runner/msr-postgres/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/migration-script-runner/msr-postgres/actions/workflows/test.yml)
+[![Coverage Status](https://coveralls.io/repos/github/migration-script-runner/msr-postgres/badge.svg?branch=main)](https://coveralls.io/github/migration-script-runner/msr-postgres?branch=main)
+
 MSR PostgreSQL is the PostgreSQL adapter for [Migration Script Runner (MSR)](https://github.com/migration-script-runner/msr-core). It uses the Core runner and the `pg` connection pool to apply ordered SQL or JavaScript/TypeScript migrations and record successful runs in PostgreSQL.
 
 ## Getting started
