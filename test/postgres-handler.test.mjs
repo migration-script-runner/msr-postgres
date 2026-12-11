@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PostgresConfig, PostgresHandler } from '../dist/index.js';
+import { getPackageVersion } from '../dist/util/packageVersion.js';
+
+const packageMetadata = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
+test('handler version follows package.json', () => {
+  assert.equal(getPackageVersion(), packageMetadata.version);
+});
 
 test('connection failures produce a generic error without exposing the endpoint or password', async () => {
   const config = new PostgresConfig();

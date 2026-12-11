@@ -2,6 +2,7 @@ import type { IDatabaseMigrationHandler } from '@migration-script-runner/core';
 import type { PostgresConfig } from '../config/PostgresConfig';
 import { PostgresDatabase } from '../database/PostgresDatabase';
 import { PostgresSchemaVersion } from '../schema/PostgresSchemaVersion';
+import { getPackageVersion } from '../util/packageVersion';
 
 /** Connects PostgreSQL and composes the Core database handler contract.
  * @example
@@ -47,7 +48,8 @@ export class PostgresHandler implements IDatabaseMigrationHandler<PostgresDataba
   /**
    * Adapter package version used by Core execution summaries.
    * @returns Semver package version.
+   * @throws Error if the package manifest cannot be read.
    * @example `handler.getVersion();`
    */
-  getVersion(): string { return '1.0.0'; }
+  getVersion(): string { return getPackageVersion(); }
 }

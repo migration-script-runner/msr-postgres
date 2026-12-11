@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 import { createCLI } from '@migration-script-runner/core';
 import type { Command } from 'commander';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { PostgresConfig } from './config/PostgresConfig';
 import { PostgresDatabase } from './database/PostgresDatabase';
 import { PostgresRunner } from './PostgresRunner';
+import { getPackageVersion } from './util/packageVersion';
 
 /** Create the standard MSR CLI with PostgreSQL connection flags.
  * @returns Commander program for the PostgreSQL migration command.
@@ -15,7 +14,7 @@ export function createPostgresCLI(): Command {
   const program = createCLI<PostgresDatabase, PostgresRunner, PostgresConfig>({
     name: 'msr-postgres',
     description: 'Run MSR migrations against PostgreSQL',
-    version: readPackageVersion(),
+    version: getPackageVersion(),
     config: new PostgresConfig(),
     addCustomOptions(program) {
       program.option('--connection-string <uri>', 'PostgreSQL connection URI');
@@ -31,12 +30,17 @@ export function createPostgresCLI(): Command {
       return PostgresRunner.getInstance({ config });
     },
   });
+  removeUnsupportedCoreSurface(program);
   return program;
 }
 
-function readPackageVersion(): string {
-  const packageJson = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8')) as { version: string };
-  return packageJson.version;
+function removeUnsupportedCoreSurface(command: Command): void {
+  const unsupportedCommands = new Set(['backup', 'lock:status', 'lock:release']);
+  const supportedCommands = command.commands.filter((child) => !unsupportedCommands.has(child.name()));
+  Object.defineProperty(command, 'commands', { value: supportedCommands });
+
+  const supportedOptions = command.options.filter((option) => option.long !== '--backup-mode' && option.long !== '--no-lock');
+  Object.defineProperty(command, 'options', { value: supportedOptions });
 }
 
 if (require.main === module) {

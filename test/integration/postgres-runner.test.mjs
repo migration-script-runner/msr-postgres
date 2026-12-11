@@ -8,6 +8,7 @@ import { SilentLogger } from '@migration-script-runner/core';
 import pg from 'pg';
 import { PostgresConfig, PostgresRunner, quoteIdentifier } from '../../dist/index.js';
 import { assertSafeIntegrationTarget, integrationConnection } from './connection.mjs';
+import { cleanupIntegrationResources } from './cleanup.mjs';
 import { parsePostgresVersion } from './images.mjs';
 
 const { Client } = pg;
@@ -62,14 +63,13 @@ test('PostgresRunner applies successful migrations and rolls back only a failing
     const history = await admin.query(`SELECT timestamp::text AS timestamp, name FROM ${quoteIdentifier(schema)}.schema_version ORDER BY timestamp`);
     assert.deepEqual(history.rows, [{ timestamp: '202612110001', name: 'V202612110001_create_fixture.up.sql' }]);
   } finally {
-    if (runner) await runner.close();
-    if (connected) {
-      try {
-        if (schemaCreated) await admin.query(`DROP SCHEMA IF EXISTS ${quoteIdentifier(schema)} CASCADE`);
-      } finally {
-        await admin.end();
-      }
-    }
-    await rm(folder, { recursive: true, force: true });
+    await cleanupIntegrationResources({
+      closeRunner: async () => { if (runner) await runner.close(); },
+      dropSchema: async () => {
+        if (connected && schemaCreated) await admin.query(`DROP SCHEMA IF EXISTS ${quoteIdentifier(schema)} CASCADE`);
+      },
+      closeAdmin: async () => { if (connected) await admin.end(); },
+      removeFolder: async () => rm(folder, { recursive: true, force: true }),
+    });
   }
 });

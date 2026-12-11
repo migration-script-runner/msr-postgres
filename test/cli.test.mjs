@@ -8,6 +8,7 @@ test('PostgreSQL CLI exposes Core commands and adapter connection flags', () => 
   assert.match(result.stdout, /migrate/);
   assert.match(result.stdout, /--connection-string <uri>/);
   assert.match(result.stdout, /--schema <name>/);
+  assert.doesNotMatch(result.stdout, /backup|lock:status|lock:release|--backup-mode|--no-lock/i);
 });
 
 test('PostgreSQL CLI reports the package version', () => {
