@@ -28,6 +28,20 @@ test('PostgresConfig rejects unsupported Core modes and capabilities', () => {
   assert.throws(() => config.validateAdapterOptions(), Error, 'PostgreSQL backup and restore are not implemented by this adapter.');
 });
 
+test('PostgresConfig rejects batch transactions and each unsupported backup capability', () => {
+  const config = new PostgresConfig();
+  config.transaction.mode = TransactionMode.PER_BATCH;
+  assert.throws(() => config.validateAdapterOptions(), Error, 'PostgreSQL supports only PER_MIGRATION transaction mode.');
+
+  config.transaction.mode = TransactionMode.PER_MIGRATION;
+  config.rollbackStrategy = RollbackStrategy.DOWN;
+  assert.throws(() => config.validateAdapterOptions(), Error, 'PostgreSQL backup and restore are not implemented by this adapter.');
+
+  config.rollbackStrategy = RollbackStrategy.NONE;
+  config.backupMode = BackupMode.FULL;
+  assert.throws(() => config.validateAdapterOptions(), Error, 'PostgreSQL backup and restore are not implemented by this adapter.');
+});
+
 test('quoteIdentifier safely escapes quotes and rejects invalid PostgreSQL identifiers', () => {
   assert.equal(quoteIdentifier('customer"data'), '"customer""data"');
   assert.throws(() => quoteIdentifier(''), TypeError, 'PostgreSQL identifiers must be non-empty');

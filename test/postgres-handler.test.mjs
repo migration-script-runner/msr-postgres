@@ -12,6 +12,8 @@ test('handler name follows the adapter naming convention', () => {
 });
 
 test('handler version follows package.json', () => {
+  const handler = Object.create(PostgresHandler.prototype);
+  assert.equal(handler.getVersion(), packageMetadata.version);
   assert.equal(getPackageVersion(), packageMetadata.version);
 });
 

@@ -33,7 +33,13 @@ jobs:
         run: npm ci
 
       - name: Run lint, build, type, and unit tests
+        if: matrix.node-version != 22 || matrix.postgres-major != 19
         run: npm test
 
       - name: Run isolated PostgreSQL integration smoke test
+        if: matrix.node-version != 22 || matrix.postgres-major != 19
         run: npm run test:integration -- --postgres-major=${{ matrix.postgres-major }}
+
+      - name: Report unit and integration coverage without a threshold
+        if: matrix.node-version == 22 && matrix.postgres-major == 19
+        run: npm run test:coverage

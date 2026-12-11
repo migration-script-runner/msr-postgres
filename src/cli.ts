@@ -27,11 +27,28 @@ export function createPostgresCLI(): Command {
       if (typeof schema === 'string') config.schema = schema;
     },
     async createRunner(config) {
-      return PostgresRunner.getInstance({ config });
+      const adapterConfig = Object.assign(new PostgresConfig(), config);
+      return PostgresRunner.getInstance({ config: adapterConfig });
     },
   });
   removeUnsupportedCoreSurface(program);
   return program;
+}
+
+/** Parse CLI arguments and convert startup failures into a concise stderr message.
+ * @param argv Node-style command-line argument vector.
+ * @param program Commander program to parse; defaults to a configured PostgreSQL CLI.
+ * @returns Resolves after parsing or recording a startup error.
+ * @example `await runPostgresCLI();`
+ */
+function handleCLIError(error: unknown): void {
+  const message = error instanceof Error ? error.message : 'Unknown CLI error';
+  process.stderr.write(`${message}\n`);
+  process.exitCode = 1;
+}
+
+export function runPostgresCLI(argv: string[] = process.argv, program: Command = createPostgresCLI()): Promise<void> {
+  return program.parseAsync(argv).then(() => undefined, handleCLIError);
 }
 
 function removeUnsupportedCoreSurface(command: Command): void {
@@ -44,10 +61,5 @@ function removeUnsupportedCoreSurface(command: Command): void {
 }
 
 if (require.main === module) {
-  const program = createPostgresCLI();
-  void program.parseAsync(process.argv).catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : 'Unknown CLI error';
-    process.stderr.write(`${message}\n`);
-    process.exitCode = 1;
-  });
+  void runPostgresCLI();
 }

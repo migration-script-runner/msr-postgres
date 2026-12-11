@@ -1,0 +1,8 @@
+{
+  "all": true,
+  "cache": false,
+  "include": ["dist/**/*.js"],
+  "exclude": ["node_modules/**", "test/**", "reports/**"],
+  "report-dir": "reports/coverage",
+  "reporter": ["text", "lcov", "html"]
+}
