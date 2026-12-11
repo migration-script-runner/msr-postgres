@@ -52,11 +52,18 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Set up Node.js and npm registry
+      - name: Set up Node.js 24 and npm registry
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Require an npm version that supports trusted publishing
+        run: |
+          npm_version="$(npm --version)"
+          echo "Using npm $npm_version"
+          node .github/scripts/validate-npm-oidc.mjs "$npm_version"
 
       - name: Download verified package artifact
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
