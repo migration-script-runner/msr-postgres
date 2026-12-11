@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { SilentLogger } from '@migration-script-runner/core';
+import pg from 'pg';
+import { PostgresConfig, PostgresRunner, quoteIdentifier } from '../../dist/index.js';
+import { assertSafeIntegrationTarget, integrationConnection } from './connection.mjs';
+import { cleanupIntegrationResources } from './cleanup.mjs';
+import { parsePostgresVersion } from './images.mjs';
+
+const { Client } = pg;
+const expectedPostgresVersion = parsePostgresVersion(process.env.MSR_EXPECTED_POSTGRES_VERSION ?? '19');
+
+test('PostgresRunner applies successful migrations and rolls back only a failing migration', async () => {
+  assertSafeIntegrationTarget(integrationConnection);
+  const admin = new Client(integrationConnection);
+  const suffix = randomUUID().replaceAll('-', '');
+  const schema = `msr_runner_${suffix}`;
+  const folder = await mkdtemp(join(tmpdir(), 'msr-postgres-issue7-'));
+  let runner;
+  let connected = false;
+  let schemaCreated = false;
+
+  try {
+    await admin.connect();
+    connected = true;
+    const server = await admin.query('SELECT current_setting($1) AS version', ['server_version']);
+    const versionParts = server.rows[0].version.split('.');
+    const actualPostgresVersion = Number(versionParts[0]) < 10 ? versionParts.slice(0, 2).join('.') : versionParts[0];
+    assert.equal(actualPostgresVersion, expectedPostgresVersion);
+    await admin.query(`CREATE SCHEMA ${quoteIdentifier(schema)}`);
+    schemaCreated = true;
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, 'V202612110001_create_fixture.up.sql'),
+      `CREATE TABLE ${quoteIdentifier(schema)}.fixture (id INTEGER PRIMARY KEY, value TEXT NOT NULL); INSERT INTO ${quoteIdentifier(schema)}.fixture VALUES (1, 'committed');`);
+    await writeFile(join(folder, 'V202612110002_fail_after_change.up.sql'),
+      `CREATE TABLE ${quoteIdentifier(schema)}.rolled_back (id INTEGER); SELECT 1 / 0;`);
+
+    const config = new PostgresConfig();
+    config.connection = { ...integrationConnection };
+    config.schema = schema;
+    config.folder = folder;
+    config.tableName = 'schema_version';
+    config.beforeMigrateName = null;
+    runner = await PostgresRunner.getInstance({ config, logger: new SilentLogger() });
+
+    let result;
+    let thrown;
+    try {
+      result = await runner.up();
+    } catch (error) {
+      thrown = error;
+    }
+    assert.ok(thrown || result?.success === false, 'the failing migration should make the run fail');
+
+    const fixture = await admin.query(`SELECT id, value FROM ${quoteIdentifier(schema)}.fixture`);
+    assert.deepEqual(fixture.rows, [{ id: 1, value: 'committed' }]);
+    const failedTable = await admin.query('SELECT to_regclass($1) AS table_name', [`${quoteIdentifier(schema)}.${quoteIdentifier('rolled_back')}`]);
+    assert.equal(failedTable.rows[0].table_name, null);
+    const history = await admin.query(`SELECT timestamp::text AS timestamp, name FROM ${quoteIdentifier(schema)}.schema_version ORDER BY timestamp`);
+    assert.deepEqual(history.rows, [{ timestamp: '202612110001', name: 'V202612110001_create_fixture.up.sql' }]);
+  } finally {
+    await cleanupIntegrationResources({
+      closeRunner: async () => { if (runner) await runner.close(); },
+      dropSchema: async () => {
+        if (connected && schemaCreated) await admin.query(`DROP SCHEMA IF EXISTS ${quoteIdentifier(schema)} CASCADE`);
+      },
+      closeAdmin: async () => { if (connected) await admin.end(); },
+      removeFolder: async () => rm(folder, { recursive: true, force: true }),
+    });
+  }
+});
