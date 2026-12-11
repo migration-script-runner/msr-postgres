@@ -6,6 +6,11 @@ import { getPackageVersion } from '../dist/util/packageVersion.js';
 
 const packageMetadata = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
+test('handler name follows the adapter naming convention', () => {
+  const handler = Object.create(PostgresHandler.prototype);
+  assert.equal(handler.getName(), 'MSR PostgreSQL Runner');
+});
+
 test('handler version follows package.json', () => {
   assert.equal(getPackageVersion(), packageMetadata.version);
 });

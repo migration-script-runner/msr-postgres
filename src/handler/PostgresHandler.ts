@@ -43,7 +43,7 @@ export class PostgresHandler implements IDatabaseMigrationHandler<PostgresDataba
    * @returns Human-readable adapter name.
    * @example `handler.getName();`
    */
-  getName(): string { return 'MSR PostgreSQL'; }
+  getName(): string { return 'MSR PostgreSQL Runner'; }
 
   /**
    * Adapter package version used by Core execution summaries.
