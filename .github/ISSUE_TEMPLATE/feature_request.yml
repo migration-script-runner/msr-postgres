@@ -1,0 +1,34 @@
+name: PostgreSQL feature request
+description: Propose a capability or improvement for MSR PostgreSQL
+title: "Feature: "
+labels: [enhancement]
+assignees: [vlavrynovych]
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: PostgreSQL use case or problem
+      description: Explain who needs this and what is difficult with the current adapter.
+      placeholder: Describe the PostgreSQL workload, schema, or migration task involved.
+    validations:
+      required: true
+  - type: textarea
+    id: intended_behavior
+    attributes:
+      label: Intended migration behavior
+      description: Describe what the adapter should do and what result you expect.
+    validations:
+      required: true
+  - type: textarea
+    id: postgres_context
+    attributes:
+      label: Relevant PostgreSQL context
+      description: Include server version or PostgreSQL feature details when they affect the request.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

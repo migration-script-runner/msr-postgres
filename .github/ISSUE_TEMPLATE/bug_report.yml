@@ -1,0 +1,82 @@
+name: PostgreSQL adapter bug report
+description: Report a reproducible defect in MSR PostgreSQL
+title: "Bug: "
+labels: [bug]
+assignees: [vlavrynovych]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Do not include vulnerability details here. Private vulnerability reporting is not enabled;
+        follow the confidential reporting guidance in
+        [SECURITY.md](https://github.com/migration-script-runner/msr-postgres/blob/main/SECURITY.md).
+        Never post credentials, connection strings, tokens, or unredacted private data. Sanitize logs
+        before sharing them.
+  - type: input
+    id: adapter_version
+    attributes:
+      label: MSR PostgreSQL package version
+      placeholder: e.g. 1.0.0, or the checked-out commit
+    validations:
+      required: true
+  - type: input
+    id: core_version
+    attributes:
+      label: MSR Core version
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: node_version
+    attributes:
+      label: Node.js version
+      placeholder: e.g. 22.12.0
+    validations:
+      required: true
+  - type: input
+    id: postgres_version
+    attributes:
+      label: PostgreSQL server version
+      description: This adapter connects to PostgreSQL servers; it does not use an emulator.
+      placeholder: e.g. PostgreSQL 17.4
+    validations:
+      required: true
+  - type: input
+    id: pg_version
+    attributes:
+      label: pg driver version, if known
+      placeholder: e.g. 8.23.1
+    validations:
+      required: false
+  - type: dropdown
+    id: migration_type
+    attributes:
+      label: Migration type
+      options:
+        - SQL (.up.sql)
+        - JavaScript
+        - TypeScript
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Safe steps to reproduce
+      description: Include a minimal migration or schema example with all sensitive values removed.
+      placeholder: Describe the command and steps that reproduce the behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and sanitized logs
+      description: Remove credentials, connection strings, tokens, hostnames, and personal data.
+    validations:
+      required: true
