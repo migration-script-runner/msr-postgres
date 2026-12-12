@@ -1,0 +1,17 @@
+{
+  "cache": false,
+  "check-coverage": false,
+  "lines": 100,
+  "functions": 100,
+  "branches": 100,
+  "statements": 100,
+  "report-dir": "./reports/coverage",
+  "extension": [".ts"],
+  "include": ["src/**/*.ts"],
+  "exclude": ["reports/**", "node_modules/**", "**/*.d.ts", "**/*.test.ts"],
+  "sourceMap": true,
+  "instrument": true,
+  "reporter": ["lcov", "text", "text-summary", "html"],
+  "all": true,
+  "require": ["ts-node/register", "source-map-support/register"]
+}

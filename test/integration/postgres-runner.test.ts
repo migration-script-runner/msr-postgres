@@ -1,28 +1,31 @@
-import assert from 'node:assert/strict';
+import { assert, expect } from 'chai';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
-import test from 'node:test';
+import { it as test } from 'mocha';
 import { SilentLogger } from '@migration-script-runner/core';
 import pg from 'pg';
-import { PostgresConfig, PostgresRunner, quoteIdentifier } from '../../dist/index.js';
-import { assertSafeIntegrationTarget, integrationConnection } from './connection.mjs';
-import { cleanupIntegrationResources } from './cleanup.mjs';
-import { parsePostgresVersion } from './images.mjs';
+import { PostgresConfig, PostgresRunner, quoteIdentifier } from '../../src/index';
+import type { PostgresRunner as PostgresRunnerType } from '../../src/index';
+const integrationHelpers = Promise.all([
+  import('./connection.mjs'),
+  import('./cleanup.mjs')
+]);
 
 const { Client } = pg;
-const expectedPostgresVersion = parsePostgresVersion(process.env.MSR_EXPECTED_POSTGRES_VERSION ?? '19');
+const expectedPostgresVersion = process.env.MSR_EXPECTED_POSTGRES_VERSION ?? '19';
 
 test('PostgresRunner applies migrations once, persists data and history, and is idempotent on rerun', async () => {
+  const [{ assertSafeIntegrationTarget, integrationConnection }, { cleanupIntegrationResources }] = await integrationHelpers;
   assertSafeIntegrationTarget(integrationConnection);
   const admin = new Client(integrationConnection);
   const suffix = randomUUID().replaceAll('-', '');
   const schema = `msr_success_${suffix}`;
   const folder = await mkdtemp(join(tmpdir(), 'msr-postgres-success-'));
-  let runner;
+  let runner: PostgresRunnerType | undefined;
   let connected = false;
   let schemaCreated = false;
 
@@ -32,7 +35,7 @@ test('PostgresRunner applies migrations once, persists data and history, and is 
     const server = await admin.query('SELECT current_setting($1) AS version', ['server_version']);
     const versionParts = server.rows[0].version.split('.');
     const actualPostgresVersion = Number(versionParts[0]) < 10 ? versionParts.slice(0, 2).join('.') : versionParts[0];
-    assert.equal(actualPostgresVersion, expectedPostgresVersion);
+    assert.equal(String(actualPostgresVersion), expectedPostgresVersion);
     await admin.query(`CREATE SCHEMA ${quoteIdentifier(schema)}`);
     schemaCreated = true;
     await mkdir(folder, { recursive: true });
@@ -103,12 +106,13 @@ test('PostgresRunner applies migrations once, persists data and history, and is 
 });
 
 test('PostgresRunner applies successful migrations and rolls back only a failing migration', async () => {
+  const [{ assertSafeIntegrationTarget, integrationConnection }, { cleanupIntegrationResources }] = await integrationHelpers;
   assertSafeIntegrationTarget(integrationConnection);
   const admin = new Client(integrationConnection);
   const suffix = randomUUID().replaceAll('-', '');
   const schema = `msr_runner_${suffix}`;
   const folder = await mkdtemp(join(tmpdir(), 'msr-postgres-issue7-'));
-  let runner;
+  let runner: PostgresRunnerType | undefined;
   let connected = false;
   let schemaCreated = false;
 
@@ -118,7 +122,7 @@ test('PostgresRunner applies successful migrations and rolls back only a failing
     const server = await admin.query('SELECT current_setting($1) AS version', ['server_version']);
     const versionParts = server.rows[0].version.split('.');
     const actualPostgresVersion = Number(versionParts[0]) < 10 ? versionParts.slice(0, 2).join('.') : versionParts[0];
-    assert.equal(actualPostgresVersion, expectedPostgresVersion);
+    assert.equal(String(actualPostgresVersion), expectedPostgresVersion);
     await admin.query(`CREATE SCHEMA ${quoteIdentifier(schema)}`);
     schemaCreated = true;
     await mkdir(folder, { recursive: true });
@@ -163,6 +167,7 @@ test('PostgresRunner applies successful migrations and rolls back only a failing
 });
 
 test('PostgreSQL CLI applies migrations using its connection string and schema flags', async () => {
+  const [{ assertSafeIntegrationTarget, integrationConnection }, { cleanupIntegrationResources }] = await integrationHelpers;
   assertSafeIntegrationTarget(integrationConnection);
   const admin = new Client(integrationConnection);
   const suffix = randomUUID().replaceAll('-', '');

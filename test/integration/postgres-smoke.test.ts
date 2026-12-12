@@ -1,14 +1,14 @@
-import assert from 'node:assert/strict';
+import { assert, expect } from 'chai';
 import { randomUUID } from 'node:crypto';
-import test from 'node:test';
+import { it as test } from 'mocha';
 import pg from 'pg';
-import { assertSafeIntegrationTarget, integrationConnection } from './connection.mjs';
-import { parsePostgresVersion } from './images.mjs';
+const integrationHelpers = import('./connection.mjs');
 
 const { Client } = pg;
-const expectedPostgresVersion = parsePostgresVersion(process.env.MSR_EXPECTED_POSTGRES_VERSION ?? '19');
+const expectedPostgresVersion = process.env.MSR_EXPECTED_POSTGRES_VERSION ?? '19';
 
 test('connects to the disposable PostgreSQL service and isolates a fixture schema', async () => {
+  const { assertSafeIntegrationTarget, integrationConnection } = await integrationHelpers;
   assertSafeIntegrationTarget(integrationConnection);
 
   const client = new Client(integrationConnection);
@@ -27,7 +27,7 @@ test('connects to the disposable PostgreSQL service and isolates a fixture schem
     assert.equal(identity.rows[0].username, 'msr_integration_test');
     const versionParts = identity.rows[0].version.split('.');
     const actualPostgresVersion = Number(versionParts[0]) < 10 ? versionParts.slice(0, 2).join('.') : versionParts[0];
-    assert.equal(actualPostgresVersion, expectedPostgresVersion);
+    assert.equal(String(actualPostgresVersion), expectedPostgresVersion);
 
     await client.query(`CREATE SCHEMA "${schemaName}"`);
     schemaCreated = true;

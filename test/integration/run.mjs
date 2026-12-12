@@ -10,14 +10,13 @@ const composeArgs = [
   '--file',
   'test/integration/compose.yaml'
 ];
-const integrationTests = readdirSync('test/integration')
-  .filter((file) => file.endsWith('.test.mjs'))
-  .sort()
-  .map((file) => `test/integration/${file}`);
+const hasIntegrationTests = readdirSync('test/integration')
+  .some((file) => file.endsWith('.test.ts'));
 
 function parseOptions(args) {
   let mode = 'test';
   let postgresVersion = DEFAULT_POSTGRES_VERSION;
+  let coverage = false;
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
@@ -26,6 +25,8 @@ function parseOptions(args) {
         throw new TypeError('Choose only one lifecycle mode: --up or --down.');
       }
       mode = arg.slice(2);
+    } else if (arg === '--coverage') {
+      coverage = true;
     } else if (arg === '--postgres-major' || arg === '--postgres-version') {
       postgresVersion = parsePostgresVersion(args[index + 1]);
       index += 1;
@@ -36,7 +37,7 @@ function parseOptions(args) {
     }
   }
 
-  return { mode, postgresVersion };
+  return { mode, postgresVersion, coverage };
 }
 
 function run(command, args, env) {
@@ -89,7 +90,13 @@ function main(args) {
 
     if (startCode === 0) {
       const testEnv = { ...process.env, MSR_EXPECTED_POSTGRES_VERSION: options.postgresVersion };
-      exitCode = run(process.execPath, ['--test', ...integrationTests], testEnv);
+      if (hasIntegrationTests) {
+        const mochaArgs = ['node_modules/mocha/bin/mocha.js', '--config', '.mocharc.integration.json'];
+        const commandArgs = options.coverage
+          ? ['node_modules/nyc/bin/nyc.js', '--no-clean', '--silent', ...mochaArgs]
+          : mochaArgs;
+        exitCode = run(process.execPath, commandArgs, testEnv);
+      }
     } else {
       exitCode = startCode;
     }

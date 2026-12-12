@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { supportsTrustedPublishing } from '../.github/scripts/validate-npm-oidc.mjs';
+import { supportsTrustedPublishing } from '../../.github/scripts/validate-npm-oidc.mjs';
 
 test('accepts the npm trusted publishing minimum and newer major versions', () => {
   assert.equal(supportsTrustedPublishing('11.5.1'), true);

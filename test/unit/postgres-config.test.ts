@@ -1,8 +1,8 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
+import { assert, expect } from 'chai';
+import { it as test } from 'mocha';
 import { BackupMode, RollbackStrategy, TransactionMode } from '@migration-script-runner/core';
-import { PostgresConfig } from '../dist/index.js';
-import { quoteIdentifier } from '../dist/index.js';
+import { PostgresConfig } from '../../src/index';
+import { quoteIdentifier } from '../../src/index';
 
 test('PostgresConfig selects the supported transactional defaults without backup or locking', () => {
   const config = new PostgresConfig();

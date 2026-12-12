@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isDependabotAuthor, validatePullRequestTitle } from '../.github/scripts/validate-pr-title.mjs';
+import { isDependabotAuthor, validatePullRequestTitle } from '../../.github/scripts/validate-pr-title.mjs';
 
 test('accepts issue-linked imperative PR titles', () => {
   assert.equal(validatePullRequestTitle('#6: Add GitHub Actions workflows'), true);
