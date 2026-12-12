@@ -1,9 +1,9 @@
 ---
 name: msr-github-release-notes
-description: Use when drafting or revising MSR Firebase GitHub Release titles and notes from verified release scope.
+description: Use when drafting or revising MSR PostgreSQL GitHub Release titles and notes from verified release scope.
 ---
 
-# MSR Firebase GitHub release notes
+# MSR PostgreSQL GitHub release notes
 
 Use this skill for user-facing GitHub Release text. Follow [AGENTS.md](../../../AGENTS.md) and the repository's release conventions.
 
@@ -12,7 +12,7 @@ Use this skill for user-facing GitHub Release text. Follow [AGENTS.md](../../../
 - Review the milestone, its issues and merged PRs, the previous published tag, `package.json`, and the release state.
 - Include only merged and verified work. Link each user-visible change to its relevant GitHub issue.
 - Verify behavior and upgrade steps against code, tests, and documentation. Do not invent dates, compatibility claims, metrics, or included work.
-- Keep the CHANGELOG and migration-guide edits in [#82](https://github.com/migration-script-runner/msr-firebase/issues/82); follow [the changelog skill](../msr-release-changelog/SKILL.md) for those files.
+- Coordinate changelog and user-documentation work with [msr-postgres #10](https://github.com/migration-script-runner/msr-postgres/issues/10); follow [the changelog skill](../msr-release-changelog/SKILL.md) for those files. Create upgrade guidance only when actual pre-release changes or affected users require it.
 
 ## Write the notes
 
