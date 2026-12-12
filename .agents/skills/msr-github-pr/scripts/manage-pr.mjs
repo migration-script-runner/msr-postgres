@@ -7,9 +7,10 @@ import {pathToFileURL} from 'node:url';
 
 const HELP = `Usage: node .agents/skills/msr-github-pr/scripts/manage-pr.mjs --issue <number> --title "#<number>: <title>" --base <branch> --body-file <path> [--head <branch>]
 
-Creates or updates the open pull request for the current task branch, copies issue metadata,
-and links the issue through GitHub's Development relationship. The branch must be pushed first.
+Creates a draft pull request or updates the open pull request for the current task branch,
+copies issue metadata, and links the issue through GitHub's Development relationship. The branch must be pushed first.
 `;
+export const EXPECTED_REPOSITORY = 'migration-script-runner/msr-postgres';
 
 export function parseArgs(args) {
     const options = {};
@@ -71,6 +72,28 @@ export function validatePullRequestInput(issueNumber, title, body) {
     }
 }
 
+export function validateProjectRootPaths(currentDirectory, repositoryRoot) {
+    if (path.resolve(currentDirectory) !== path.resolve(repositoryRoot)) {
+        throw new Error('Run this helper from the msr-postgres repository root');
+    }
+}
+
+export function validateRepositoryName(repository) {
+    if (repository !== EXPECTED_REPOSITORY) {
+        throw new Error(`Expected ${EXPECTED_REPOSITORY}, received ${repository}`);
+    }
+}
+
+export function buildCreatePullRequestArgs(head, base, input, milestoneTitle, assignees, labels) {
+    const args = ['pr', 'create', '--draft', '--head', head, '--base', base, '--title', input.title, '--body-file', input.bodyFile];
+    if (milestoneTitle) {
+        args.push('--milestone', milestoneTitle);
+    }
+    for (const assignee of assignees) args.push('--assignee', assignee);
+    for (const label of labels) args.push('--label', label);
+    return args;
+}
+
 function run(command, args, input) {
     return execFileSync(command, args, {
         encoding: 'utf8',
@@ -112,9 +135,7 @@ function assertPushedCleanBranch(branch) {
 
 function assertProjectRoot() {
     const root = runGit(['rev-parse', '--show-toplevel']);
-    if (path.resolve(root) !== path.resolve(process.cwd())) {
-        throw new Error('Run this helper from the MSR Firebase project directory');
-    }
+    validateProjectRootPaths(process.cwd(), root);
 }
 
 function assertRemoteBranchExists(repository, branch) {
@@ -196,9 +217,7 @@ function main(args) {
 
     assertProjectRoot();
     const repository = parseJson(runGh(['repo', 'view', '--json', 'nameWithOwner']), 'repository metadata').nameWithOwner;
-    if (repository !== 'migration-script-runner/msr-firebase') {
-        throw new Error('Expected migration-script-runner/msr-firebase, received ' + repository);
-    }
+    validateRepositoryName(repository);
     const body = readFileSync(input.bodyFile, 'utf8');
     validatePullRequestInput(input.issueNumber, input.title, body);
     const issue = parseJson(runGh(['issue', 'view', String(input.issueNumber), '--json', 'milestone,assignees,labels']), 'issue metadata');
@@ -234,12 +253,7 @@ function main(args) {
         operation = 'Updated';
         synchronizePullRequest(pullRequestNumber, input, base, milestoneTitle, assignees, labels);
     } else {
-        const createArgs = ['pr', 'create', '--head', head, '--base', base, '--title', input.title, '--body-file', input.bodyFile];
-        if (milestoneTitle) {
-            createArgs.push('--milestone', milestoneTitle);
-        }
-        for (const assignee of assignees) createArgs.push('--assignee', assignee);
-        for (const label of labels) createArgs.push('--label', label);
+        const createArgs = buildCreatePullRequestArgs(head, base, input, milestoneTitle, assignees, labels);
         const url = runGh(createArgs);
         const match = /\/pull\/(\d+)/.exec(url);
         if (!match) {

@@ -1,9 +1,9 @@
 ---
 name: msr-commit-workflow
-description: Use when preparing or creating a Git commit in MSR Firebase. Covers author identity, scoped staging, commit messages, and repository checks.
+description: Use when preparing or creating a Git commit in MSR PostgreSQL. Covers author identity, scoped staging, commit messages, and repository checks.
 ---
 
-# MSR Firebase commit workflow
+# MSR PostgreSQL commit workflow
 
 Follow the current `AGENTS.md` and `.husky/pre-commit` when they provide more specific or newer instructions.
 
@@ -30,5 +30,5 @@ Determine the issue number from the current task or explicit context. Do not gue
 
 - Inspect the staged file list and run `git diff --cached --check`.
 - Read `.husky/pre-commit`; let the hook run and fix failures instead of bypassing it.
-- Current hook checks lint and unit tests, then builds docs if Bundler is installed. Do not substitute Core's stricter hook or assume it runs the full emulator suite.
-- After committing, verify the commit message and author and inspect `git status`. Report the commit hash and worktree state. Do not push unless separately authorized.
+- The current `.husky/pre-commit` runs `npm run build`, `npm run typecheck`, `npm run lint`, `npm run test:scripts`, and `npm run test:coverage:strict`. The strict coverage script runs unit tests and the PostgreSQL 19 integration suite and enforces 100% statements, branches, functions, and lines. Docker must be available for the integration portion. Do not run a docs build; this repository has no docs site or `docs:build` script.
+- After committing, verify the commit message and author and inspect `git status`. Report the commit hash and worktree state. A commit or push is allowed only when that operation is explicitly authorized; authorization for one does not authorize the other.
