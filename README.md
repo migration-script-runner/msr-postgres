@@ -85,7 +85,7 @@ Use Node.js 22 locally (`.nvmrc`). Run `npm ci` and `npm test` for lint/build/ty
 - [Getting Started](docs/getting-started.md)
 - [Library usage](docs/library.md)
 - [CLI reference](docs/cli.md)
-- [API reference](docs/api.md)
+- [API reference](docs/api-reference.md)
 - [Writing migrations](docs/writing-migrations.md)
 - [Changelog](CHANGELOG.md)
 

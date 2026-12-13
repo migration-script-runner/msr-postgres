@@ -20,7 +20,7 @@ The local integration harness has an optional PostgreSQL 8.4 image smoke command
 
 ## Implemented adapter behavior
 
-- The package exports `PostgresConfig`, `PostgresDatabase`, `PostgresHandler`, `PostgresMigrationRecords`, `PostgresSchemaVersion`, `PostgresRunner`, `PostgresRunnerOptions`, `createPostgresCLI`, and `quoteIdentifier`; see the [API reference](docs/api.md).
+- The package exports `PostgresConfig`, `PostgresDatabase`, `PostgresHandler`, `PostgresMigrationRecords`, `PostgresSchemaVersion`, `PostgresRunner`, `PostgresRunnerOptions`, `createPostgresCLI`, and `quoteIdentifier`; see the [API reference](docs/api-reference.md).
 - The CLI provides `migrate`/`up`, `list`, `down`/`rollback`, and `validate`. Backup and lock commands and their flags are not exposed because the adapter does not implement those capabilities.
 - PostgreSQL connection settings use `pg.PoolConfig`; omitted driver options follow the documented `pg` environment-variable defaults. The adapter does not log credentials.
 - The history table defaults to `schema_version` in the selected existing schema, or PostgreSQL's current schema when no schema is configured. Identifiers are quoted, values are parameterized, and the table's required columns and primary key are validated.

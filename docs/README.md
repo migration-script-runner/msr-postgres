@@ -7,7 +7,7 @@ This directory contains user guidance for the MSR PostgreSQL adapter. It is a ma
 - [Getting Started](getting-started.md) — requirements, local package availability, and a first SQL migration.
 - [Library usage](library.md) — configure and close a `PostgresRunner` from Node.js.
 - [CLI reference](cli.md) — commands, connection setup, and common options.
-- [API reference](api.md) — adapter exports and where to find inherited Core APIs.
+- [API reference](api-reference.md) — adapter exports and where to find inherited Core APIs.
 - [Writing migrations](writing-migrations.md) — filenames, SQL, transaction behavior, and operational limits.
 - [Support matrix](../SUPPORT-MATRIX.md) — supported PostgreSQL and Node.js versions, verified combinations, and deferred capabilities.
 - [Integration-test guide](../test/integration/README.md) — disposable local PostgreSQL setup and test limits.
